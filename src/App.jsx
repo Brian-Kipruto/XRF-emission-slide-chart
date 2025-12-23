@@ -4,6 +4,7 @@ import './App.css';
 import InfoSection from './components/InfoSection';
 import Footer from './components/Footer';
 import { Helmet } from 'react-helmet';
+import { Analytics } from "@vercel/analytics/next"
 
 function App() {
   
@@ -230,6 +231,7 @@ function App() {
 
         {/* Info Section sits at the bottom of Main */}
         <InfoSection />
+        <Analytics/>
 
       </main>
 
