@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { elements } from './data';
 import './App.css';
 import InfoSection from './components/InfoSection';
-import Footer from './components/Footer'; // Ensure this is imported
+import Footer from './components/Footer';
+import { Helmet } from 'react-helmet';
 
 function App() {
+  
   const [sliderIndex, setSliderIndex] = useState(21); // Starts at Titanium
   
   // --- Search State ---
@@ -49,21 +51,60 @@ function App() {
   }, []);
 
   return (
-    /* 1. OUTER WRAPPER: Handles the dark background and full height */
+    /* 1. OUTER WRAPPER */
     <div className="min-h-screen flex flex-col bg-[#1a1a1a] text-white font-sans">
       
-      {/* 2. MAIN CONTENT: "flex-grow" pushes the footer down */ }
-      {/* I changed your 'div className="container"' to a 'main' tag here */}
+      {/* --- SEO IMPLEMENTATION START --- */}
+      <Helmet>
+        {/* Dynamic Title: Changes as user slides, great for UX */}
+        <title>{`${currentElement.name} (${currentElement.symbol}) | XRF Slide Rule`}</title>
+        
+        {/* Main SEO Description */}
+        <meta 
+          name="description" 
+          content="Digital XRF Slide Rule. A free interactive tool to calculate and view characteristic X-ray emission energies (K-lines, L-lines, M-lines) for spectroscopy analysis." 
+        />
+        
+        {/* Keywords */}
+        <meta name="keywords" content="XRF, X-ray Fluorescence, Emission Energies, K-alpha, L-alpha, Spectroscopy, Nuclear Science, Periodic Table" />
+
+        {/* Social / Open Graph Tags */}
+        <meta property="og:title" content="XRF Slide Rule - Emission Line Analyzer" />
+        <meta property="og:description" content="Interactive lookup for X-ray fluorescence emission energies." />
+        <meta property="og:type" content="website" />
+
+        {/* Structured Data (JSON-LD) for Rich Results */}
+        <script type="application/ld+json">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              "name": "XRF Slide Rule",
+              "applicationCategory": "ScientificTool",
+              "operatingSystem": "Web Browser",
+              "description": "A digital slide rule for visualizing X-ray fluorescence emission energies.",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+              }
+            }
+          `}
+        </script>
+      </Helmet>
+      {/* --- SEO IMPLEMENTATION END --- */}
+
+      {/* 2. MAIN CONTENT */}
       <main className="flex-grow container mx-auto px-4 py-8 flex flex-col items-center">
         
         <header className="mb-8 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 mb-2">
-          XRF Slide Rule
-        </h1>
-        <p className="text-slate-400 text-lg">
-          Digital Emission Line Analyzer
-        </p>
-      </header>
+          <h1 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 mb-2">
+            XRF Slide Rule
+          </h1>
+          <p className="text-slate-400 text-lg">
+            Digital Emission Line Analyzer
+          </p>
+        </header>
 
         {/* --- Search Bar Component --- */}
         <div className="search-container" ref={searchRef}>
@@ -152,41 +193,40 @@ function App() {
         </div>
 
        {/* THE SLIDER CONTROL */}
-<div className="slider-container">
-  <label>Slide to Select Element</label>
-  <input 
-    type="range" 
-    min="0" 
-    max={elements.length - 1} 
-    step="1"
-    value={sliderIndex}
-    onChange={(e) => setSliderIndex(parseInt(e.target.value))}
-    className="main-slider"
-  />
-  
-  <div className="slider-ticks">
-      {elements.map((el, i) => {
-        // Optimization: Only render the visible ticks (every 5th + the active one)
-        // This keeps the DOM light and prevents clutter.
-        const isVisible = i % 5 === 0 || i === sliderIndex;
-        
-        if (!isVisible) return null; 
+        <div className="slider-container">
+          <label>Slide to Select Element</label>
+          <input 
+            type="range" 
+            min="0" 
+            max={elements.length - 1} 
+            step="1"
+            value={sliderIndex}
+            onChange={(e) => setSliderIndex(parseInt(e.target.value))}
+            className="main-slider"
+          />
+          
+          <div className="slider-ticks">
+              {elements.map((el, i) => {
+                // Optimization: Only render the visible ticks (every 5th + the active one)
+                const isVisible = i % 5 === 0 || i === sliderIndex;
+                
+                if (!isVisible) return null; 
 
-        return (
-          <span 
-            key={el.symbol} 
-            className={i === sliderIndex ? 'tick active' : 'tick'}
-            style={{ 
-              // Mathematically position the tick based on its index
-              left: `${(i / (elements.length - 1)) * 100}%` 
-            }} 
-          >
-            {el.symbol}
-          </span>
-        );
-      })}
-  </div>
-</div>
+                return (
+                  <span 
+                    key={el.symbol} 
+                    className={i === sliderIndex ? 'tick active' : 'tick'}
+                    style={{ 
+                      // Mathematically position the tick based on its index
+                      left: `${(i / (elements.length - 1)) * 100}%` 
+                    }} 
+                  >
+                    {el.symbol}
+                  </span>
+                );
+              })}
+          </div>
+        </div>
 
         {/* Info Section sits at the bottom of Main */}
         <InfoSection />
